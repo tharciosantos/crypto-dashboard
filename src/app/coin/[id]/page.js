@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { FALLBACK_COINS } from "@/data/fallbackCoins";
@@ -10,56 +10,67 @@ export default function CoinDetailsPage() {
     const { id } = useParams(); 
 
     const [coinDetails, setCoinDetails] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loadedId, setLoadedId] = useState(null);
     const [error, setError] = useState(null);
     const [isFallback, setIsFallback] = useState(false);
 
-    const fetchCoinDetails = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const url = `https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`;
-            const response = await fetch(url, { cache: 'no-store' });
-            
-            if (!response.ok) {
-                 if (response.status === 404) throw new Error('Moeda não encontrada');
-                 if (response.status === 429) throw new Error('Limite da API atingido (Rate Limit)');
-                 throw new Error(`Erro ao buscar dados da moeda (${response.status})`);
+    useEffect(() => {
+        if (!id) return;
+        let active = true;
+
+        async function loadCoinDetails() {
+            try {
+                const url = `https://api.coingecko.com/api/v3/coins/${id}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`;
+                const response = await fetch(url, { cache: 'no-store' });
+                
+                if (!response.ok) {
+                    if (response.status === 404) throw new Error('Moeda não encontrada');
+                    if (response.status === 429) throw new Error('Limite da API atingido (Rate Limit)');
+                    throw new Error(`Erro ao buscar dados da moeda (${response.status})`);
+                }
+                const data = await response.json();
+                if (!active) return;
+                setCoinDetails(data);
+                setError(null);
+                setIsFallback(false);
+            } catch (fetchError) {
+                if (!active) return;
+                console.warn("Utilizando dados de contingência para detalhe da moeda:", fetchError.message);
+                const fallback = FALLBACK_COINS.find(c => c.id === id || c.symbol === id);
+                if (fallback) {
+                    setCoinDetails({
+                        name: fallback.name,
+                        symbol: fallback.symbol,
+                        image: { large: fallback.image, thumb: fallback.image },
+                        market_cap_rank: fallback.market_cap_rank,
+                        description: fallback.description,
+                        market_data: {
+                            current_price: { usd: fallback.current_price },
+                            price_change_percentage_24h: fallback.price_change_percentage_24h,
+                            market_cap: { usd: fallback.market_cap },
+                            total_volume: { usd: fallback.total_volume },
+                            high_24h: { usd: fallback.high_24h },
+                            low_24h: { usd: fallback.low_24h },
+                        }
+                    });
+                    setError(null);
+                    setIsFallback(true);
+                } else {
+                    setCoinDetails(null);
+                    setError(fetchError.message);
+                }
+            } finally {
+                if (active) setLoadedId(id);
             }
-            const data = await response.json();
-            setCoinDetails(data);
-            setIsFallback(false);
-        } catch (fetchError) {
-            console.warn("Utilizando dados de contingência para detalhe da moeda:", fetchError.message);
-            const fallback = FALLBACK_COINS.find(c => c.id === id || c.symbol === id);
-            if (fallback) {
-                setCoinDetails({
-                    name: fallback.name,
-                    symbol: fallback.symbol,
-                    image: { large: fallback.image, thumb: fallback.image },
-                    market_cap_rank: fallback.market_cap_rank,
-                    description: fallback.description,
-                    market_data: {
-                        current_price: { usd: fallback.current_price },
-                        price_change_percentage_24h: fallback.price_change_percentage_24h,
-                        market_cap: { usd: fallback.market_cap },
-                        total_volume: { usd: fallback.total_volume },
-                        high_24h: { usd: fallback.high_24h },
-                        low_24h: { usd: fallback.low_24h },
-                    }
-                });
-                setIsFallback(true);
-            } else {
-                setError(fetchError.message);
-            }
-        } finally {
-            setLoading(false);
         }
+
+        loadCoinDetails();
+        return () => {
+            active = false;
+        };
     }, [id]);
 
-    useEffect(() => {
-        if (id) fetchCoinDetails();
-    }, [id, fetchCoinDetails]);
+    const loading = Boolean(id) && loadedId !== id;
 
     if (loading) { 
         return (
