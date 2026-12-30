@@ -1,19 +1,19 @@
 # Crypto Dashboard
 
-Aplicação web para monitoramento em tempo real do mercado de criptomoedas, desenvolvida com **Next.js 15 (App Router)** e **Tailwind CSS**. O projeto consome a API pública da **CoinGecko**, conta com blindagem de contingência contra rate-limits, KPIs de mercado, filtros por altas/baixas e páginas detalhadas de cada ativo.
+Aplicação web para acompanhamento do mercado de criptomoedas, desenvolvida com **Next.js 16 (App Router)** e **Tailwind CSS**. O projeto consome a API pública da **CoinGecko**, conta com dados de contingência para limites de requisições, KPIs de mercado, filtros por altas/baixas e páginas detalhadas de cada ativo.
 
 ## Status do projeto
 
 **Concluído com versão disponível em produção.**
 
-As funcionalidades de listagem em tempo real, busca fuzzy, cálculo de indicadores de mercado (KPIs), faixas de preço 24h e rotas dinâmicas estão 100% implementadas e validadas.
+O painel oferece busca aproximada, indicadores de mercado, faixas de preço de 24 horas e páginas por ativo.
 
 ## Objetivo do projeto
 
 O Crypto Dashboard foi desenvolvido para demonstrar boas práticas no consumo de APIs financeiras externas em aplicações React modernas, com foco em:
 - **Resiliência e Disponibilidade:** tratamento elegante de rate-limiting (HTTP 429) e dados de contingência para evitar telas de erro.
 - **UI/UX Dark FinTech:** visual inspirado em terminais financeiros profissionais (TradingView, CoinMarketCap) com tipografia mono para números e badges de variação.
-- **Next.js 15 App Router:** rotas dinâmicas, renderização otimizada com React Compiler e imagens remotas seguras.
+- **Next.js 16 App Router:** rotas dinâmicas, renderização otimizada com React Compiler e imagens remotas seguras.
 
 ## Demonstração
 
@@ -48,13 +48,13 @@ O Crypto Dashboard foi desenvolvido para demonstrar boas práticas no consumo de
 ### Resiliência & Contingência (Rate-Limit Shield)
 
 - Fallback automático com dados estruturados caso a API pública atinja o limite temporário de requisições gratuitas (HTTP 429).
-- A aplicação nunca entra em tela de erro quebrada, garantindo 100% de tempo de atividade em demonstrações.
+- Quando a CoinGecko responde com HTTP 429, o painel pode exibir a amostra local de `fallbackCoins.js`. Os valores dessa amostra servem para explorar a interface e podem divergir das cotações atuais.
 
 ## Tecnologias utilizadas
 
 ### Front-end & Framework
 
-- Next.js 15 (App Router)
+- Next.js 16 (App Router)
 - React 19
 - React Compiler
 - Tailwind CSS 3
